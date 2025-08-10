@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crypto Price Tracker By Aadyy</title>
+<link rel="icon" href="https://imgs.search.brave.com/2CqIWKwbOv6vf__IdKmH90ssBd5sP4fAtEgkQUXYV24/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4z/ZC5pY29uc2NvdXQu/Y29tLzNkL3ByZW1p/dW0vdGh1bWIvYml0/Y29pbi1idGMtM2Qt/aWNvbi1kb3dubG9h/ZC1pbi1wbmctYmxl/bmQtZmJ4LWdsdGYt/ZmlsZS1mb3JtYXRz/LS1sb2dvLWNyeXB0/b2N1cnJlbmN5LWN1/cnJlbmN5LWljb25z/LTcyNTE0MTcucG5n/P2Y9d2VicA" type="image/png" />
+<style>
+
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #121212;
+    color: #e0e0e0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  header {
+    width: 100%;
+    background: linear-gradient(90deg, #0b3d20, #06426b);
+    padding: 25px 0;
+    text-align: center;
+    box-shadow: 0 1px 6px rgba(0, 255, 136, 0.12);
+    user-select: none;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 2.4rem;
+    color: #9de8b7;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    text-shadow: 0 0 6px rgba(0, 255, 136, 0.3);
+  }
+  header p {
+    margin: 6px 0 0;
+    font-size: 1.1rem;
+    color: #a1dba0;
+    font-weight: 600;
+    opacity: 0.85;
+    text-shadow: 0 0 4px rgba(0, 255, 136, 0.2);
+  }
+  #search-bar {
+    margin: 20px 0 10px;
+    padding: 12px 18px;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 30px;
+    border: none;
+    outline: none;
+    font-size: 1.1rem;
+    background-color: #1e1e1e;
+    color: #d0d0d0;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.6);
+    transition: box-shadow 0.3s ease;
+  }
+  #search-bar::placeholder {
+    color: #666;
+  }
+  #search-bar:focus {
+    box-shadow: 0 0 8px #00ff88aa;
+    color: white;
+  }
+  table {
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    width: 90%;
+    max-width: 900px;
+    background: transparent;
+    margin-bottom: 25px;
+  }
+  thead tr {
+    background-color: transparent;
+  }
+  th, td {
+    padding: 14px 18px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1rem;
+    user-select: none;
+  }
+  th {
+    color: #00ff88;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    border-bottom: 2px solid #00ff88;
+  }
+  tbody tr {
+    background-color: #1f1f1f;
+    border-radius: 10px;
+    box-shadow: 0 0 6px rgba(0, 255, 136, 0.1);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+  }
+  tbody tr:hover {
+    background-color: #00ff8855;
+    box-shadow: 0 0 12px #00ff8844;
+  }
+  tbody tr td:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  tbody tr td img {
+    width: 28px;
+    height: 28px;
+    margin-right: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0,255,136,0.3);
+  }
+  .green {
+    color: #4ade80;
+    font-weight: 700;
+  }
+  .red {
+    color: #f87171;
+    font-weight: 700;
+  }
+  footer {
+    margin: 10px 0 30px;
+    font-size: 0.9rem;
+    color: #777;
+    font-style: italic;
+    user-select: none;
+  }
+  #loading-spinner {
+    border: 5px solid #1e1e1e;
+    border-top: 5px solid #00ff88;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 40px auto;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg);}
+    100% { transform: rotate(360deg);}
+  }
+  #modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+    padding: 15px;
+  }
+  #modalContent {
+    background: #141414;
+    border-radius: 15px;
+    padding: 25px 30px 35px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    color: #d0f5c2;
+    box-sizing: border-box;
+    box-shadow: 0 0 12px #00ff8855;
+  }
+  #closeBtn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: #00ff88;
+    border: none;
+    border-radius: 50%;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #121212;
+    box-shadow: 0 0 6px #00ff8855;
+    transition: background-color 0.3s ease;
+    user-select: none;
+  }
+  #closeBtn:hover {
+    background-color: #00cc6a;
+  }
+  #modalTitle {
+    margin: 0 0 18px 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.8px;
+  }
+  #chart {
+    width: 100% !important;
+    height: 380px !important;
+    display: block;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚀 Crypto Price Tracker</h1>
+  <p>Track live crypto prices in real-time</p>
+</header>
+
+<input type="text" id="search-bar" placeholder="🔍 Search for a coin...">
+
+<table>
+  <thead>
+    <tr>
+      <th>Coin</th>
+      <th>Price (USD)</th>
+      <th>24h Change</th>
+      <th>Market Cap</th>
+    </tr>
+  </thead>
+  <tbody id="crypto-table">
+    <tr>
+      <td colspan="4" style="text-align:center;">
+        <div id="loading-spinner"></div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<footer>© Aadyy.Developer</footer>
+
+<div id="modal">
+  <div id="modalContent">
+    <button id="closeBtn" aria-label="Close Chart Modal">×</button>
+    <h2 id="modalTitle">Coin Chart</h2>
+    <canvas id="chart" width="600" height="300" aria-label="Price Chart"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  let cryptoData = [];
+  let chartInstance = null;
+
+  function formatMarketCap(num) {
+    if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2) + 'B';
+    if (num >= 1_000_000) return (num / 1_000_000).toFixed(2) + 'M';
+    if (num >= 1_000) return (num / 1_000).toFixed(2) + 'K';
+    return num.toString();
+  }
+
+  async function fetchCryptoData() {
+    const table = document.getElementById("crypto-table");
+    try {
+      table.innerHTML = `<tr><td colspan="4" style="text-align:center;"><div id="loading-spinner"></div></td></tr>`;
+
+      const favoriteCoins = [
+        "bitcoin","ethereum","binancecoin","cardano","solana","ripple","polkadot",
+        "dogecoin","terra-luna","avalanche-2","chainlink","litecoin","stellar",
+        "vechain","uniswap","tron","filecoin","cosmos","algorand","hedera-hashgraph",
+        "tezos","elrond-erd-2","theta-token","monero","fantom","near","axie-infinity",
+        "decentraland","the-sandbox","zcash","iota","bitcoin-cash","crypto-com-chain"
+      ];
+
+      const favIdsParam = favoriteCoins.join(",");
+      const favRes = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${favIdsParam}&order=market_cap_desc&sparkline=false`);
+      if(!favRes.ok) throw new Error('Failed to fetch favorite coins');
+      const favData = await favRes.json();
+
+      const topRes = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false`);
+      if(!topRes.ok) throw new Error('Failed to fetch top coins');
+      const topData = await topRes.json();
+
+      const filteredTopData = topData.filter(coin => !favoriteCoins.includes(coin.id));
+      const combinedData = [...favData, ...filteredTopData.slice(0, 100 - favData.length)];
+
+      cryptoData = combinedData;
+      displayData(cryptoData);
+    } catch (error) {
+      console.error('Error fetching crypto data:', error);
+      table.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#f00;">Failed to load data. Please try again later.</td></tr>`;
+    }
+  }
+
+  function displayData(data) {
+    let table = document.getElementById("crypto-table");
+    table.innerHTML = "";
+    if (!data.length) {
+      table.innerHTML = `<tr><td colspan="4" style="text-align:center;">No coins found</td></tr>`;
+      return;
+    }
+    data.forEach(coin => {
+      const priceChangeClass = coin.price_change_percentage_24h >= 0 ? "green" : "red";
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><img src="${coin.image}" alt="${coin.name} icon">${coin.name} (${coin.symbol.toUpperCase()})</td>
+        <td>$${coin.current_price.toLocaleString()}</td>
+        <td class="${priceChangeClass}">${coin.price_change_percentage_24h.toFixed(2)}%</td>
+        <td>$${formatMarketCap(coin.market_cap)}</td>
+      `;
+      row.style.cursor = "pointer";
+      row.addEventListener("click", () => openChartModal(coin.id, coin.name));
+      table.appendChild(row);
+    });
+  }
+
+  const modal = document.getElementById("modal");
+  const closeBtn = document.getElementById("closeBtn");
+  const modalTitle = document.getElementById("modalTitle");
+  const ctx = document.getElementById("chart").getContext("2d");
+
+  async function openChartModal(coinId, coinName) {
+    modalTitle.textContent = `${coinName} - Last 7 Days Price Chart`;
+    modal.style.display = "flex";
+
+    try {
+      const res = await fetch(`https://api.coingecko.com/api/v3/coins/${coinId}/market_chart?vs_currency=usd&days=7&interval=daily`);
+      if(!res.ok) throw new Error('Failed to fetch chart data');
+      const chartData = await res.json();
+
+      const prices = chartData.prices.map(item => item[1]);
+      const dates = chartData.prices.map(item => {
+        const d = new Date(item[0]);
+        return `${d.getMonth()+1}/${d.getDate()}`;
+      });
+
+      if(chartInstance) chartInstance.destroy();
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 380);
+      gradient.addColorStop(0, 'rgba(0, 255, 136, 0.4)');
+      gradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
+
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: dates,
+          datasets: [{
+            label: "Price (USD)",
+            data: prices,
+            borderColor: "#00ff88",
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointHoverRadius: 7,
+            borderWidth: 2,
+            hoverBorderWidth: 3,
+            hoverBackgroundColor: "#00ff88",
+            hoverBorderColor: "#00cc6a"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'nearest', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: "white", font: { size: 14, weight: 'bold' } }
+            },
+            tooltip: {
+              enabled: true,
+              backgroundColor: '#333',
+              titleColor: '#00ff88',
+              bodyColor: 'white',
+              cornerRadius: 5,
+              caretSize: 6,
+              displayColors: false,
+              callbacks: {
+                label: c => `$${c.parsed.y.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`,
+                title: c => `Date: ${c[0].label}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "white", font: {size: 12} },
+              grid: { color: 'rgba(255,255,255,0.1)', drawTicks: false, drawBorder: false }
+            },
+            y: {
+              ticks: { color: "white", font: {size: 12} },
+              grid: { color: 'rgba(255,255,255,0.1)', borderDash: [5,5], drawTicks: false, drawBorder: false },
+              beginAtZero: false
+            }
+          }
+        }
+      });
+    } catch (error) {
+      console.error('Error loading chart data:', error);
+      modalTitle.textContent = 'Failed to load chart data.';
+      if(chartInstance) chartInstance.destroy();
+    }
+  }
+
+  closeBtn.addEventListener("click", () => {
+    modal.style.display = "none";
+    if(chartInstance) chartInstance.destroy();
+  });
+
+  modal.addEventListener("click", e => {
+    if(e.target === modal) {
+      modal.style.display = "none";
+      if(chartInstance) chartInstance.destroy();
+    }
+  });
+
+  document.getElementById("search-bar").addEventListener("input", function () {
+    const searchValue = this.value.toLowerCase();
+    const filteredData = cryptoData.filter(coin =>
+      coin.name.toLowerCase().includes(searchValue) ||
+      coin.symbol.toLowerCase().includes(searchValue)
+    );
+    displayData(filteredData);
+  });
+
+  fetchCryptoData();
+  setInterval(fetchCryptoData, 30000);
+</script>
+</body>
+</html>
